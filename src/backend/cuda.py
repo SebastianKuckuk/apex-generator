@@ -142,7 +142,7 @@ class CudaMM(Cuda):
             return f'checkCudaError(cudaFree({self.name}));'
 
         def copyToDevice(self):
-            return f'checkCudaError(cudaMemPrefetchAsync({self.name}, sizeof({self.tpe}) * {self.totalSize()}, 0));'
+            return f'checkCudaError(cudaMemPrefetchAsync({self.name}, sizeof({self.tpe}) * {self.totalSize()}, {{ .type = cudaMemLocationTypeDevice, .id = 0 }}, 0));'
 
         def copyToHost(self):
-            return f'checkCudaError(cudaMemPrefetchAsync({self.name}, sizeof({self.tpe}) * {self.totalSize()}, cudaCpuDeviceId));'
+            return f'checkCudaError(cudaMemPrefetchAsync({self.name}, sizeof({self.tpe}) * {self.totalSize()}, {{ .type = cudaMemLocationTypeHost }}, 0));'
