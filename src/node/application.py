@@ -8,7 +8,9 @@ from util import *
 class AbstractApplication:
     def __init__(self, backend, app, sizes, parameters, kernels):
         self.backend = backend
-        self.app = app
+        self.app = app.name
+        self.cla_names = cla_names(app)
+        self.cla_defaults = [cla_default(d) for d in app.default_parameters]
         self.sizes = sizes
 
         if parameters is None:
@@ -61,21 +63,18 @@ class AbstractApplication:
         return (code + newline if code is not None else '')
 
     def mainStart(self):
-        size_list = ', '.join(f'{s}' for s in self.sizes)
-        if len(self.parameters) > 0:
-            param_list = ', ' + ', '.join(f'{p}' for p in self.parameters)
-            param_decls = newline.join(f'{p.tpe} {p.name};' for p in self.parameters) + newline
-        else:
-            param_list = ''
-            param_decls = ''
+        # variables to be read from the command line, their C++ types, their names and their default values - all in the same order
+        variables = ['tpeName', *[s.name for s in self.sizes], *[p.name for p in self.parameters], 'nItWarmUp', 'nIt']
+        types = ['std::string', *[s.tpe for s in self.sizes], *[p.tpe for p in self.parameters], 'size_t', 'size_t']
+
+        declarations = newline.join(f'{tpe} {variable} = cla.get<{tpe}>("{name}", {default});'
+                                   for variable, tpe, name, default in zip(variables, types, self.cla_names, self.cla_defaults))
 
         return \
             f'template<typename tpe>{newline}' + \
-            f'inline int realMain(int argc, char *argv[]) {"{"}{newline}' + \
-            f'char* tpeName;{newline}' + \
-            f'size_t {size_list}, nItWarmUp, nIt;{newline}' + \
-            param_decls + \
-            f'parseCLA_{len(self.sizes)}d(argc, argv, tpeName, {size_list}{param_list}, nItWarmUp, nIt);{newline}'
+            f'inline int realMain(const CLA &cla) {"{"}{newline}' + \
+            declarations + newline + \
+            f'cla.warnUnreadParameters();{newline}'
 
     def mainAllocateAndInit(self):
         size_list = ', '.join(f'{s}' for s in self.sizes)
@@ -138,20 +137,16 @@ class AbstractApplication:
     def mainWrapper(self):
         types = ['int', 'long', 'float', 'double']
 
-        switch = newline.join(f'if ("{tpe}" == tpeName){newline}return realMain<{tpe}>(argc, argv);'
+        switch = newline.join(f'if ("{tpe}" == tpeName){newline}return realMain<{tpe}>(cla);'
                               for tpe in types)
 
         body = \
-            f'if (argc < 2) {"{"}{newline}' + \
-            f'std::cout << "Missing type specification" << std::endl;{newline}' + \
-            f'return -1;{newline}' + \
-            f'{"}"}{newline}' + \
-            f'{newline}' + \
-            f'std::string tpeName(argv[1]);{newline}' + \
+            f'const CLA cla(argc, argv);{newline}' + \
+            f'const std::string tpeName = cla.get<std::string>("type", "double");{newline}' + \
             f'{newline}' + \
             switch + newline + \
             newline + \
-            f'std::cout << "Invalid type specification (" << argv[1] << "); supported types are" << std::endl;{newline}' + \
+            f'std::cout << "Invalid type specification (" << tpeName << "); supported types are" << std::endl;{newline}' + \
             f'std::cout << "  {", ".join(types)}" << std::endl;{newline}' + \
             f'return -1;{newline}'
 

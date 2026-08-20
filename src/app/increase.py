@@ -32,8 +32,7 @@ class Increase:
                                 newline.join(str(a) for a in [
                                     Assignment(data.access(iterators), f'(tpe){iterators[0]}')]),
                                 num_flop=0),
-                backend.generate_check_kernel(cls, fields, sizes, [], it_space, iterators[0] + Variable('nIt', 'size_t'), data.access(iterators)),
-                backend.generate_parse_kernel(cls, sizes, [])
+                backend.generate_check_kernel(cls, fields, sizes, [], it_space, iterators[0] + Variable('nIt', 'size_t'), data.access(iterators))
             ]
 
         else:
@@ -41,7 +40,7 @@ class Increase:
                 backend.Kernel(cls.name, sizes, [data], [data], it_space, Assignment(data.access(iterators), 1, op='+='), num_flop=1)
             ]
 
-        return backend.Application(backend, cls.name, sizes, [], kernels)
+        return backend.Application(backend, cls, sizes, [], kernels)
 
     @classmethod
     def sizes_to_bench(cls):

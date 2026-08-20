@@ -41,8 +41,7 @@ class MatrixAdd:
             kernels = [
                 backend.Kernel(f'init{cls.name_as_postfix}', sizes, [], fields, it_space, 
                                newline.join(f'{s}' for s in [Assignment(f.access(iterators), v) for f, v in init_vals.items()]), num_flop=0),
-                backend.generate_check_kernel(cls, fields, sizes, [], it_space, 1 + 2 * Variable('nIt', 'size_t'), a.access(iterators)),
-                backend.generate_parse_kernel(cls, sizes, [])
+                backend.generate_check_kernel(cls, fields, sizes, [], it_space, 1 + 2 * Variable('nIt', 'size_t'), a.access(iterators))
             ]
 
         else:
@@ -53,7 +52,7 @@ class MatrixAdd:
                 PseudoKernel(f'std::swap({c.d_name}, {a.d_name});')
             ]
 
-        return backend.Application(backend, cls.name, sizes, [], kernels)
+        return backend.Application(backend, cls, sizes, [], kernels)
 
     @classmethod
     def sizes_to_bench(cls):

@@ -36,8 +36,7 @@ class FMAStrided:
         if backend == UtilHeader:
             kernels = [
                 backend.Kernel(f'init{cls.name_as_postfix}', [*sizes, *parameters], [], [data], it_space_kernel, Assignment(data.access(iterators), '(tpe)1'), num_flop=0),
-                backend.generate_check_kernel(cls, [data], sizes, parameters, it_space_kernel, '(tpe)1', data.access(iterators)),
-                backend.generate_parse_kernel(cls, sizes, parameters)
+                backend.generate_check_kernel(cls, [data], sizes, parameters, it_space_kernel, '(tpe)1', data.access(iterators))
             ]
 
         else:
@@ -63,7 +62,7 @@ class FMAStrided:
                                num_flop=2 * cls.num_rep)
             ]
 
-        return backend.Application(backend, cls.name, sizes, parameters, kernels)
+        return backend.Application(backend, cls, sizes, parameters, kernels)
 
     @classmethod
     def sizes_to_bench(cls):

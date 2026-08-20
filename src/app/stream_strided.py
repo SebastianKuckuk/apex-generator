@@ -59,8 +59,7 @@ class StreamStrided:
                                    Assignment(src.access(iterators), f'(tpe)0'),
                                    Assignment(dest.access(iterators), f'(tpe)0')]),
                                num_flop=0),
-                backend.Kernel(f'checkSolution{cls.name_as_postfix}', [*sizes, Variable('nIt', 'size_t'), *parameters], fields, [], [], check, num_flop=0),
-                backend.generate_parse_kernel(cls, sizes, parameters)
+                backend.Kernel(f'checkSolution{cls.name_as_postfix}', [*sizes, Variable('nIt', 'size_t'), *parameters], fields, [], [], check, num_flop=0)
             ]
 
         else:
@@ -71,7 +70,7 @@ class StreamStrided:
                 PseudoKernel(f'std::swap({src.d_name}, {dest.d_name});')
             ]
 
-        return backend.Application(backend, cls.name, sizes, parameters, kernels)
+        return backend.Application(backend, cls, sizes, parameters, kernels)
 
     @classmethod
     def sizes_to_bench(cls):

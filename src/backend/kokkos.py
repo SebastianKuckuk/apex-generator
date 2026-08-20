@@ -137,7 +137,7 @@ class Kokkos(Backend):
                 self.mainStart() + \
                 newline + \
                 f'int c = 1;{newline}' + \
-                f'Kokkos::initialize(c, argv);{newline}' + \
+                f'Kokkos::initialize(c, cla.argv);{newline}' + \
                 f'{"{"}{newline}' + \
                 newline.join(f.d_allocate() for f in self.fields if f.has_device_ptr) + newline + \
                 newline + \

@@ -4,6 +4,8 @@ import os
 
 from platforms import platform
 
+from util import cla_args
+
 
 class Backend:
     genToApex = False
@@ -98,4 +100,4 @@ class Backend:
     @classmethod
     def exec_bin(cls, machine, app):
         bin_file = cls.default_bin_dir(machine, app) / cls.default_bin_file(machine, app)
-        subprocess.check_call([bin_file] + [str(p) for p in app.default_parameters])
+        subprocess.check_call([bin_file] + cla_args(app, app.default_parameters))

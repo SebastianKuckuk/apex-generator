@@ -55,7 +55,7 @@ BUILD_DIR  = {backend.default_bin_dir(machine, app).relative_to(backend.default_
 
 # default parameters
 
-PARAMETERS = {" ".join(str(p) for p in app.default_parameters)}
+PARAMETERS = {" ".join(cla_make_args(app, app.default_parameters))}
 
 
 # all

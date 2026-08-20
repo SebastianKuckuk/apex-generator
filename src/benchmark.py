@@ -12,6 +12,8 @@ from apps import get_default_apps
 from backends import get_default_backends
 from backend.backend import Backend
 
+from util import cla_args
+
 
 def benchmark(machine, app, backends, gpu_for_filename, num_repeat=3, show_plot=False):
     print(f'Benchmarking {app.group}/{app.name} ...')
@@ -90,11 +92,12 @@ def benchmark(machine, app, backends, gpu_for_filename, num_repeat=3, show_plot=
                     not_measured = not_measured.empty
 
                     if not_measured:
+                        values = [tpe, *[size for _ in range(app.dimensionality)], *params, n_warm, n_it]
+
                         local_results = []
                         for _ in range(num_repeat):
                             out = subprocess.check_output([backend.default_bin_dir(machine, app) / backend.default_bin_file(machine, app),
-                                                        tpe, *[f'{size}' for _ in range(app.dimensionality)],
-                                                        *[f'{param}' for param in params], f'{n_warm}', f'{n_it}'],
+                                                        *cla_args(app, values)],
                                                         env=env)
                             out = out.decode("utf-8")
 
