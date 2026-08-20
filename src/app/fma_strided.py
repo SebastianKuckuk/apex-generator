@@ -12,12 +12,12 @@ class FMAStrided:
     group = 'benchmark'
     metric = 'compute'
     default_type = 'float'
-    additional_parameters = ['stride']
+    additional_parameters = ['stride', 'n_rep']
     default_parameters = ['double',  # datatype
                           64,  # nx
                           1,  # stride
+                          64 * 1024,  # nRep
                           0, 4]  # nIt, nWarmup
-    num_rep = 64 * 1024
     dimensionality = 1
 
     @classmethod
@@ -27,7 +27,8 @@ class FMAStrided:
         it_space = [[i, 0, s] for i, s in zip(iterators, sizes)]
 
         stride = Variable('stride', 'size_t')
-        parameters = [stride]
+        n_rep = Variable('nRep', 'int')
+        parameters = [stride, n_rep]
 
         it_space_kernel = [[i, 0, s * stride] for i, s in zip(iterators, sizes)]
 
@@ -52,14 +53,14 @@ class FMAStrided:
                                newline +
                                f'if (0 == {iterators[0]} % {stride}) {"{"}{newline}' +
                                f'{Assignment("acc", data.access(iterators))}{newline}' +
-                               f'for (auto r = 0; r < {cls.num_rep}; ++r){newline}' +
+                               f'for (int r = 0; r < {n_rep}; ++r){newline}' +
                                f'acc = a * acc + b;{newline}' +
                                f'{"}"}{newline}' +
                                newline +
                                f'// dummy check to prevent compiler from eliminating loop{newline}' +
                                f'if ((tpe)0 == acc)' +
                                f'    {Assignment(data.access([i / stride for i in iterators]), "acc")}',
-                               num_flop=2 * cls.num_rep)
+                               num_flop=2 * n_rep)
             ]
 
         return backend.Application(backend, cls, sizes, parameters, kernels)
@@ -70,5 +71,5 @@ class FMAStrided:
 
     @classmethod
     def params_to_bench(cls):
-        # stride
-        return [[1], [2], [4], [8], [16], [32]]
+        # stride, nRep
+        return [[stride, 64 * 1024] for stride in [1, 2, 4, 8, 16, 32]]

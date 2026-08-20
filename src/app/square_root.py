@@ -12,10 +12,12 @@ class SquareRoot:
     name_as_postfix = name.title().replace("-", "")
     group = 'benchmark'
     metric = 'compute'
-    additional_parameters = []
-    default_parameters = ['double', 64, 1, 2]
-    # default_parameters = ['double', 1024 * 1024, 1, 2]
-    num_rep = 64 * 1024
+    additional_parameters = ['n_rep']
+    default_parameters = ['double',  # datatype
+                          64,  # nx
+                          64 * 1024,  # nRep
+                          1, 2]  # nItWarmUp, nIt
+    # default_parameters = ['double', 1024 * 1024, 64 * 1024, 1, 2]
     dimensionality = 1
 
     @classmethod
@@ -24,6 +26,9 @@ class SquareRoot:
         sizes = [Variable('nx', 'size_t')]
         it_space = [[i, 0, s] for i, s in zip(iterators, sizes)]
 
+        n_rep = Variable('nRep', 'int')
+        parameters = [n_rep]
+
         src = backend.Field('src', 'tpe', sizes)
         dest = backend.Field('dest', 'tpe', sizes)
 
@@ -31,28 +36,28 @@ class SquareRoot:
 
         if backend == UtilHeader:
             kernels = [
-                backend.Kernel(f'init{cls.name_as_postfix}', sizes, [], fields, it_space,
+                backend.Kernel(f'init{cls.name_as_postfix}', [*sizes, *parameters], [], fields, it_space,
                                 newline.join(str(a) for a in [
                                     Assignment(src.access(iterators), f'(tpe)1'),
                                     Assignment(dest.access(iterators), f'(tpe)0')]),
                                 num_flop=0),
-                backend.generate_check_kernel(cls, fields, sizes, [], it_space, '(tpe)1', src.access(iterators))
+                backend.generate_check_kernel(cls, fields, sizes, parameters, it_space, '(tpe)1', src.access(iterators))
             ]
 
         else:
             kernels = [
-                backend.Kernel(cls.name, sizes, [src], [dest], it_space,
+                backend.Kernel(cls.name, sizes + parameters, [src], [dest], it_space,
                                 f'{Assignment("tpe acc", src.access(iterators))}{newline}' +
                                 newline +
-                                f'for (auto r = 0; r < {cls.num_rep}; ++r){newline}' +
+                                f'for (int r = 0; r < {n_rep}; ++r){newline}' +
                                 f'acc = sqrt(acc);{newline}' +
                                 newline +
                                 f'{Assignment(dest.access(iterators), "acc")}',
-                                num_flop=cls.num_rep),
+                                num_flop=n_rep),
                 PseudoKernel(f'std::swap({src.d_name}, {dest.d_name});')
             ]
 
-        return backend.Application(backend, cls, sizes, [], kernels)
+        return backend.Application(backend, cls, sizes, parameters, kernels)
 
     @classmethod
     def sizes_to_bench(cls):
@@ -60,4 +65,5 @@ class SquareRoot:
 
     @classmethod
     def params_to_bench(cls):
-        return [[]]
+        # nRep
+        return [[64 * 1024]]
