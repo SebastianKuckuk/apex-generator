@@ -6,16 +6,15 @@ Generated and additional manually implemented examples can be found in the [APEX
 
 Requires the following Python packages
 * `sympy` for constructing pseudo-ASTs
-* `pandas` for handling benchmark results
-* `matplotlib` for plotting benchmark results
-* `openpyxl` for exporting benchmark data as `xlsx` (MS Excel) files
 
 Setup in a Conda environment can be done as follows
 ```bash
 conda create -c conda-forge -n apex -y
 conda activate apex
-conda install sympy pandas matplotlib openpyxl -y
+conda install sympy -y
 ```
+
+Benchmarking and plotting have moved to the [APEX-Bench repository](https://github.com/SebastianKuckuk/apex-bench), which also handles codes that are not generated.
 
 ## Usage
 

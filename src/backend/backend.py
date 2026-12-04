@@ -8,7 +8,7 @@ from util import cla_args
 
 
 class Backend:
-    genToApex = False
+    genToApex = True
 
     @classmethod
     def default_name(cls, app):
