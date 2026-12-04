@@ -12,6 +12,8 @@ def platform(machine, backend):
     #       .helma
     #           .h100
     #           .h200
+    #       .workstation
+    #           .rtx2070super
     #   amd
     #       .testfront
     #           .aquavan1.mi300x
@@ -21,6 +23,7 @@ def platform(machine, backend):
         'nvidia.docker.a40', 'nvidia.docker.a100', 'nvidia.docker.h100', 'nvidia.docker.h200',
         'nvidia.alex.a40', 'nvidia.alex.a100',
         'nvidia.helma.h100', 'nvidia.helma.h200',
+        'nvidia.workstation.rtx2070super',
         'amd.testfront.aquavan1.mi300x', 'amd.testfront.aquavan2.mi300a']:
         raise ValueError(f'Unknown machine: {machine}')
 
@@ -33,6 +36,8 @@ def platform(machine, backend):
                 return '80'
             elif machine.endswith('a40'):
                 return '86'
+            elif machine.endswith('rtx2070super'):
+                return '75'
 
         raise ValueError(f'Unknown machine: {machine}')
 
@@ -40,6 +45,8 @@ def platform(machine, backend):
     def def_kokkos_path():
         if machine.startswith('nvidia.docker'):
             return '/root/kokkos'
+        elif machine.startswith('nvidia.workstation'):
+            return '$(HOME)/kokkos'
         elif machine.startswith('nvidia'):
             return '$(WORK)/kokkos'
         elif machine.startswith('amd'):
